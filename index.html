@@ -47,22 +47,53 @@
       color: #666;
       margin-top: 4px;
     }
+    .status {
+      color: #666;
+      font-size: 0.95rem;
+    }
   </style>
 </head>
 <body>
   <h1>cindys_test 網頁練習</h1>
-  <p class="subtitle">點擊下方卡片開啟對應網頁</p>
+  <p class="subtitle">自動讀取儲存庫內的網頁檔案</p>
+  <div id="list"><p class="status">正在讀取檔案清單...</p></div>
 
-  <a class="card" href="./ice_birthday.html">
-    <div class="title">生日驚喜互動網頁</div>
-    <div class="desc">為 Ice 準備的互動禮物頁面</div>
-  </a>
+  <script>
+    const owner = "cindy-0316";
+    const repo = "cindys_test";
+    const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/`;
 
-  <a class="card" href="./tarot.html">
-    <div class="title">星夜塔羅網頁</div>
-    <div class="desc">78 張牌手動抽牌與解讀互動網頁</div>
-  </a>
+    fetch(apiUrl)
+      .then((res) => {
+        if (!res.ok) throw new Error("無法讀取清單");
+        return res.json();
+      })
+      .then((files) => {
+        const container = document.getElementById("list");
+        const htmlFiles = files.filter(
+          (item) => item.type === "file" && item.name.endsWith(".html") && item.name !== "index.html"
+        );
 
-  <!-- 未來新增其他網頁時，複製上方整段 <a class="card">...</a> 並修改 href 檔名即可 -->
+        if (htmlFiles.length === 0) {
+          container.innerHTML = `<p class="status">目前還沒有其他 .html 網頁檔案。</p>`;
+          return;
+        }
+
+        container.innerHTML = htmlFiles
+          .map(
+            (file) => `
+              <a class="card" href="./${file.name}">
+                <div class="title">${file.name.replace(/\.html$/i, "")}</div>
+                <div class="desc">./${file.name}</div>
+              </a>
+            `
+          )
+          .join("");
+      })
+      .catch(() => {
+        document.getElementById("list").innerHTML =
+          `<p class="status">目前無法自動載入清單，請稍後再重新整理。</p>`;
+      });
+  </script>
 </body>
 </html>
