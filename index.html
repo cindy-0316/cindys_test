@@ -13,7 +13,16 @@
       margin: 60px auto;
       padding: 0 20px;
     }
-    h1 { font-size: 1.4rem; margin-bottom: 24px; }
+    h1 {
+      font-size: 1.4rem;
+      margin-bottom: 8px;
+    }
+    p.subtitle {
+      font-size: 0.9rem;
+      color: #666;
+      margin-top: 0;
+      margin-bottom: 24px;
+    }
     a.card {
       display: block;
       background: #fff;
@@ -25,22 +34,35 @@
       border: 1px solid #e2e5ea;
       transition: transform 0.15s, border-color 0.15s;
     }
-    a.card:hover { transform: translateY(-2px); border-color: #888; }
-    .title { font-weight: 600; font-size: 1.05rem; }
-    .desc { font-size: 0.88rem; color: #666; margin-top: 4px; }
+    a.card:hover {
+      transform: translateY(-2px);
+      border-color: #888;
+    }
+    .title {
+      font-weight: 600;
+      font-size: 1.05rem;
+    }
+    .desc {
+      font-size: 0.88rem;
+      color: #666;
+      margin-top: 4px;
+    }
   </style>
 </head>
 <body>
   <h1>cindys_test 網頁練習</h1>
+  <p class="subtitle">點擊下方卡片開啟對應網頁</p>
 
-  <a class="card" href="./tarot/">
-    <div class="title">塔羅網頁</div>
-    <div class="desc">78 張牌抽牌與解讀互動網頁</div>
+  <a class="card" href="./ice_birthday.html">
+    <div class="title">生日驚喜互動網頁</div>
+    <div class="desc">為 Ice 準備的互動禮物頁面</div>
   </a>
 
-  <a class="card" href="./birthday/">
-    <div class="title">慶生網頁</div>
-    <div class="desc">生日驚喜與互動頁面</div>
+  <a class="card" href="./tarot.html">
+    <div class="title">星夜塔羅網頁</div>
+    <div class="desc">78 張牌手動抽牌與解讀互動網頁</div>
   </a>
+
+  <!-- 未來新增其他網頁時，複製上方整段 <a class="card">...</a> 並修改 href 檔名即可 -->
 </body>
 </html>
