@@ -3,6 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://api.github.com; base-uri 'self'; form-action 'none';"
+  />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>cindys_test 網頁練習目錄</title>
   <style>
     body {
@@ -59,41 +64,82 @@
   <div id="list"><p class="status">正在讀取檔案清單...</p></div>
 
   <script>
-    const owner = "cindy-0316";
-    const repo = "cindys_test";
-    const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/`;
+    (function () {
+      "use strict";
 
-    fetch(apiUrl)
-      .then((res) => {
-        if (!res.ok) throw new Error("無法讀取清單");
-        return res.json();
+      const OWNER = "cindy-0316";
+      const REPO = "cindys_test";
+      const API_URL = `https://api.github.com/repos/${encodeURIComponent(OWNER)}/${encodeURIComponent(REPO)}/contents/`;
+      const SAFE_HTML_PATTERN = /^[a-zA-Z0-9_-]+\.html$/;
+
+      const container = document.getElementById("list");
+
+      function renderStatus(message) {
+        container.replaceChildren();
+        const p = document.createElement("p");
+        p.className = "status";
+        p.textContent = message;
+        container.appendChild(p);
+      }
+
+      fetch(API_URL, {
+        method: "GET",
+        headers: {
+          Accept: "application/vnd.github.v3+json"
+        },
+        credentials: "omit",
+        cache: "no-store"
       })
-      .then((files) => {
-        const container = document.getElementById("list");
-        const htmlFiles = files.filter(
-          (item) => item.type === "file" && item.name.endsWith(".html") && item.name !== "index.html"
-        );
+        .then((res) => {
+          if (!res.ok) {
+            throw new Error(`HTTP ${res.status}`);
+          }
+          return res.json();
+        })
+        .then((files) => {
+          if (!Array.isArray(files)) {
+            throw new Error("Invalid response format");
+          }
 
-        if (htmlFiles.length === 0) {
-          container.innerHTML = `<p class="status">目前還沒有其他 .html 網頁檔案。</p>`;
-          return;
-        }
+          const htmlFiles = files.filter(
+            (item) =>
+              item &&
+              item.type === "file" &&
+              typeof item.name === "string" &&
+              item.name !== "index.html" &&
+              SAFE_HTML_PATTERN.test(item.name)
+          );
 
-        container.innerHTML = htmlFiles
-          .map(
-            (file) => `
-              <a class="card" href="./${file.name}">
-                <div class="title">${file.name.replace(/\.html$/i, "")}</div>
-                <div class="desc">./${file.name}</div>
-              </a>
-            `
-          )
-          .join("");
-      })
-      .catch(() => {
-        document.getElementById("list").innerHTML =
-          `<p class="status">目前無法自動載入清單，請稍後再重新整理。</p>`;
-      });
+          if (htmlFiles.length === 0) {
+            renderStatus("目前還沒有符合命名規則的 .html 網頁檔案。");
+            return;
+          }
+
+          container.replaceChildren();
+
+          htmlFiles.forEach((file) => {
+            const link = document.createElement("a");
+            link.className = "card";
+            link.href = `./${encodeURIComponent(file.name)}`;
+            link.rel = "noopener noreferrer";
+
+            const titleDiv = document.createElement("div");
+            titleDiv.className = "title";
+            titleDiv.textContent = file.name.replace(/\.html$/i, "");
+
+            const descDiv = document.createElement("div");
+            descDiv.className = "desc";
+            descDiv.textContent = `./${file.name}`;
+
+            link.appendChild(titleDiv);
+            link.appendChild(descDiv);
+            container.appendChild(link);
+          });
+        })
+        .catch(() => {
+          renderStatus("目前無法自動載入清單，請稍後再重新整理。");
+        });
+    })();
   </script>
 </body>
 </html>
